@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DARK FRACTION :: Dome Simulator</title>
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+body{margin:0;color:#d8d8e8;font:12px/1.45 Tahoma,Verdana,Geneva,sans-serif;
+  background-color:#000814;
+  background-image:radial-gradient(1px 1px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 90px 80px,#9cf,transparent),radial-gradient(1px 1px at 150px 20px,#fff,transparent),radial-gradient(1px 1px at 60px 140px,#ffc,transparent),radial-gradient(2px 2px at 170px 120px,#fff,transparent);
+  background-size:200px 160px}
+a{color:#7fd4ff}
+[hidden]{display:none!important}
+.win{max-width:820px;margin:18px auto;background:#3b3f4c;border:2px solid;border-color:#8a8fa3 #15171d #15171d #8a8fa3;box-shadow:4px 4px 0 #000}
+.titlebar{display:flex;align-items:center;justify-content:space-between;padding:3px 4px 3px 8px;background:linear-gradient(#2a5fd8,#0d2f8c 55%,#0a2470);color:#fff;font-weight:bold;font-size:12px;text-shadow:1px 1px 0 #000}
+.titlebar .btns span{display:inline-block;width:16px;height:14px;margin-left:2px;background:#c9c9c9;border:1px solid;border-color:#fff #555 #555 #fff;color:#000;font:bold 10px/12px Tahoma,Verdana,Geneva,sans-serif;text-align:center;text-shadow:none}
+.menubar{background:#d4d0c8;color:#000;padding:2px 6px;border-bottom:1px solid #808080;font-size:11px}
+.menubar span{margin-right:16px}
+.logo{padding:12px 14px 6px;background:linear-gradient(#1b1e28,#2b2f3b)}
+.logo h1{margin:0;font:28px/1 Silkscreen,"Courier New",monospace;color:#ffcc33;text-shadow:2px 2px 0 #7a2b00,0 0 8px #ff9900;letter-spacing:1px}
+.logo p{margin:6px 0 0;color:#aab;font-size:11px}
+.marq{overflow:hidden;white-space:nowrap;background:#000;color:#39ff14;font:16px/20px VT323,monospace;border-top:1px solid #000;border-bottom:1px solid #555}
+.marq span{display:inline-block;padding-left:100%;animation:mq 26s linear infinite}
+@keyframes mq{to{transform:translateX(-100%)}}
+.inner{padding:10px;display:grid;gap:10px}
+.stage{position:relative;width:100%;max-width:640px;aspect-ratio:1/1;margin:0 auto;background:#000;border:2px solid;border-color:#15171d #8a8fa3 #8a8fa3 #15171d}
+canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;image-rendering:auto}
+.dlg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88%,380px);background:#d4d0c8;color:#000;border:2px solid;border-color:#fff #404040 #404040 #fff;box-shadow:3px 3px 0 #000;text-align:left}
+.dlg .titlebar{font-size:11px}
+.dlg .body{padding:12px 12px 10px;font-size:12px}
+.dlg .body p{margin:0 0 10px}
+.dlg .row{text-align:right}
+.ov.hide{display:none}
+.print .body{text-align:center}
+.print canvas{width:180px;height:180px;border:2px solid;border-color:#404040 #fff #fff #404040;background:#000;display:block;margin:0 auto 8px}
+.print h2{margin:0 0 4px;font:16px Silkscreen,monospace}
+button{font:12px Tahoma,Verdana,Geneva,sans-serif;color:#000;background:#d4d0c8;border:2px solid;border-color:#fff #404040 #404040 #fff;padding:4px 14px;min-height:30px;cursor:pointer}
+button:active,button[aria-pressed=true]{border-color:#404040 #fff #fff #404040}
+button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
+.hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.k{background:#000;border:2px solid;border-color:#15171d #8a8fa3 #8a8fa3 #15171d;padding:4px 8px 6px}
+.k b{display:block;font:30px/1 VT323,monospace;color:#39ff14;text-shadow:0 0 6px #1aff0080}
+.k small{color:#8c8;font:10px Tahoma,Verdana,Geneva,sans-serif;text-transform:uppercase}
+.k.viol b{color:#c9a6ff;text-shadow:0 0 6px #9b86ff99}.k.gold b{color:#ffcc33;text-shadow:0 0 6px #ff990099}.k.rose b{color:#ff6fa0;text-shadow:0 0 6px #ff3c7c99;font-size:24px}
+.bar{height:10px;margin-top:4px;background:#111;border:1px solid #555;padding:1px}
+.bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,#9b86ff 0 6px,transparent 6px 8px)}
+.time{background:#1b1e28;border:2px solid;border-color:#15171d #8a8fa3 #8a8fa3 #15171d;padding:6px 10px 2px}
+.time .lbl{font:10px Tahoma,Verdana,Geneva,sans-serif;color:#aab;text-transform:uppercase;margin-bottom:4px}
+.track{position:relative;height:30px;background:linear-gradient(#000 0 6px,transparent 6px);border-top:1px solid #000}
+.track::before{content:"";position:absolute;left:0;right:0;top:2px;height:2px;background:#555}
+.track i{position:absolute;top:-1px;width:10px;height:8px;margin-left:-5px;background:#d4d0c8;border:1px solid;border-color:#fff #404040 #404040 #fff;left:0}
+.track span{position:absolute;top:11px;font:14px VT323,monospace;color:#7fd4ff;white-space:nowrap;transform:translateX(-50%)}
+.track span:first-of-type{transform:none}.track span:last-of-type{transform:translateX(-100%)}
+.controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;color:#aab;font-size:11px}
+.legend{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.legend span{font:10px Tahoma,Verdana,Geneva,sans-serif;color:#000;background:#d4d0c8;border:1px solid;border-color:#fff #404040 #404040 #fff;padding:2px 6px}
+.legend i{display:inline-block;width:8px;height:8px;margin-right:4px;border:1px solid #000;vertical-align:-1px}
+.status{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#d4d0c8;color:#000;font-size:11px;padding:2px 6px;border-top:1px solid #fff}
+.status span{border:1px solid;border-color:#808080 #fff #fff #808080;padding:0 6px}
+.note{color:#99a;font-size:10px;text-align:center;margin:0}
+@media(max-width:600px){.hud{grid-template-columns:repeat(2,minmax(0,1fr))}.logo h1{font-size:20px}.track span{font-size:12px}.win{margin:0}}
+@media(prefers-reduced-motion:reduce){.marq span{animation:none;padding-left:8px}}
+</style>
+</head>
+<body>
+<div class="win">
+  <div class="titlebar"><span>DARK FRACTION.exe :: Dome Simulator v1.0</span><span class="btns" aria-hidden="true"><span>_</span><span>□</span><span>×</span></span></div>
+  <div class="menubar" aria-hidden="true"><span><u>F</u>ile</span><span><u>V</u>iew</span><span><u>U</u>niverse</span><span><u>H</u>elp</span></div>
+  <div class="logo">
+    <h1>DARK FRACTION</h1>
+    <p>You are a visitor inside the dome, seen from above. Walk, then stand still: your body becomes a telescope, and the hidden dark matter above you becomes audible.</p>
+  </div>
+  <div class="marq" aria-hidden="true"><span>*** WELCOME TO THE DOME *** only 5% of the universe is visible *** stand still to listen *** headphones recommended *** the rest of the darkness is full ***</span></div>
+  <div class="inner">
+    <div class="stage" id="stage">
+      <canvas id="c" aria-label="Top view of the dome. Use arrow keys or WASD, or tap to walk."></canvas>
+      <div class="ov dlg" id="intro">
+        <div class="titlebar"><span>Light-lock corridor</span><span class="btns" aria-hidden="true"><span>×</span></span></div>
+        <div class="body">
+          <p>Turn your sound on (headphones are best). Move with arrow keys or WASD, or click where you want to walk. Stand still to reveal. The longer you wait, the more you hear. A group can never uncover more than 15% of the sky.</p>
+          <div class="row"><button id="start">Enter the dome &gt;&gt;</button></div>
+        </div>
+      </div>
+      <div class="dlg print" id="print" hidden>
+        <div class="titlebar"><span>exit_print.bmp</span><span class="btns" aria-hidden="true"><span>×</span></span></div>
+        <div class="body">
+          <canvas id="pc" width="300" height="300"></canvas>
+          <h2>YOUR EXIT PRINT</h2>
+          <p id="ptext"></p>
+          <button id="again">Enter again</button>
+        </div>
+      </div>
+    </div>
+    <div class="hud" aria-live="polite">
+      <div class="k viol"><b id="hNow">0%</b><small>sky revealed now (max 15%)</small><div class="bar"><i id="hBar"></i></div></div>
+      <div class="k"><b id="hExp">0.0 s</b><small>your exposure</small></div>
+      <div class="k gold"><b id="hTot">0%</b><small>mapped this session</small></div>
+      <div class="k rose"><b id="hEp">Before</b><small id="hClock">cosmic cycle</small></div>
+    </div>
+    <div class="time"><div class="lbl">Cosmic timeline</div><div class="track" id="track"><i id="tick"></i></div></div>
+    <div class="controls">
+      <button id="mute" aria-pressed="false">Sound on</button>
+      <button id="speed" aria-pressed="false">Cycle: 4 min</button>
+      <span>Other visitors (dim dots) wander and pause on their own.</span>
+    </div>
+    <div class="legend">
+      <span><i style="background:#f2c46d"></i>ordinary matter, the visible 5%</span>
+      <span><i style="background:#9b86ff"></i>dark matter, revealed only by stillness</span>
+      <span><i style="background:#ec6f90"></i>dark energy, felt as the floor trembles</span>
+    </div>
+    <p class="note">Simulation of the proposed installation. The dark-matter map is randomly generated, not real survey data, and laptop speakers cannot reproduce the installation's deep floor vibration.</p>
+  </div>
+  <div class="status" aria-hidden="true"><span>Ready</span><span>Best experienced with headphones</span><span>1024×768</span></div>
+</div>
+<script>
+{
+const cv=document.getElementById('c'),ctx=cv.getContext('2d'),stage=document.getElementById('stage');
+const $=id=>document.getElementById(id);
+let W=800,DPR=1;
+const N=128;                       // map resolution
+const map=new Float32Array(N*N), seen=new Float32Array(N*N);
+let seed=1;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+function makeMap(){
+  seed=Math.floor(Math.random()*1e6)+1;map.fill(0);
+  const blobs=[];for(let i=0;i<70;i++)blobs.push([rnd(),rnd(),0.02+rnd()*0.09,0.4+rnd()]);
+  // filaments: chains of small blobs between big ones
+  for(let i=0;i<26;i++){const a=blobs[Math.floor(rnd()*20)],b=blobs[Math.floor(rnd()*20)];for(let t=0;t<1;t+=0.08)blobs.push([a[0]+(b[0]-a[0])*t+(rnd()-.5)*.02,a[1]+(b[1]-a[1])*t+(rnd()-.5)*.02,0.012,0.35]);}
+  let mx=0;for(let y=0;y<N;y++)for(let x=0;x<N;x++){let v=0;const u=x/N,w=y/N;for(const[bx,by,s,a]of blobs){const d=(u-bx)**2+(w-by)**2;v+=a*Math.exp(-d/(2*s*s));}map[y*N+x]=v;if(v>mx)mx=v;}
+  for(let i=0;i<N*N;i++)map[i]=Math.min(1,map[i]/(mx*0.6));
+}
+const mapC=document.createElement('canvas');mapC.width=mapC.height=N;
+function paintMap(){const im=mapC.getContext('2d').createImageData(N,N);for(let i=0;i<N*N;i++){const v=map[i]**1.3;im.data[i*4]=60+120*v;im.data[i*4+1]=40+90*v;im.data[i*4+2]=150+105*v;im.data[i*4+3]=255*Math.min(1,v*1.4);}mapC.getContext('2d').putImageData(im,0,0);}
+let gal=[];
+function makeGalaxies(){gal=[];let tries=0;while(gal.length<520&&tries<60000){tries++;const x=Math.random(),y=Math.random();if((x-.5)**2+(y-.5)**2>.24)continue;const v=map[Math.floor(y*N)*N+Math.floor(x*N)];if(v>Math.random()*1.6+0.2)gal.push({x,y,s:Math.random()*1.6+0.4,p:Math.random()*6.28});}}
+const maskC=document.createElement('canvas'),tmpC=document.createElement('canvas');
+function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);W=Math.max(200,Math.round(r.width));for(const c of[cv,maskC,tmpC]){c.width=W*DPR;c.height=W*DPR;}}
+const ro=new ResizeObserver(resize);ro.observe(stage);
+// --- agents
+const you={x:.5,y:.82,vx:0,vy:0,still:0,me:true,tx:null,ty:null};
+let others=[];
+function makeOthers(){others=[];for(let i=0;i<5;i++)others.push({x:.3+Math.random()*.4,y:.3+Math.random()*.4,vx:0,vy:0,still:0,tx:Math.random(),ty:Math.random(),wait:Math.random()*6});}
+const keys={};
+addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)&&running)e.preventDefault();keys[e.key.toLowerCase()]=true;you.tx=null;});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();you.tx=(e.clientX-r.left)/r.width;you.ty=(e.clientY-r.top)/r.height;});
+function inside(a){const dx=a.x-.5,dy=a.y-.5,d=Math.hypot(dx,dy),R=.46;if(d>R){a.x=.5+dx/d*R;a.y=.5+dy/d*R;}}
+function stepAgent(a,dt,ax,ay){const sp=.17;a.vx+=(ax*sp-a.vx)*Math.min(1,dt*8);a.vy+=(ay*sp-a.vy)*Math.min(1,dt*8);a.x+=a.vx*dt;a.y+=a.vy*dt;inside(a);
+  const moving=Math.hypot(a.vx,a.vy)>.015;a.still=moving?Math.max(0,a.still-dt*6):a.still+dt;}
+const radiusOf=a=>Math.min(.17,.025+Math.sqrt(a.still)*.045)*(a.still>.6?1:a.still/.6);
+// --- audio
+let AC=null,master,deOsc,deGain,muted=false;const voices=new Map();
+function audioInit(){
+  AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.8;master.connect(AC.destination);
+  deOsc=AC.createOscillator();deOsc.type='sine';deOsc.frequency.value=41;deGain=AC.createGain();deGain.gain.value=0;
+  const lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=.35;lg.gain.value=.04;lfo.connect(lg).connect(deGain.gain);lfo.start();
+  deOsc.connect(deGain).connect(master);deOsc.start();
+}
+function bigBang(){if(!AC)return;const len=AC.sampleRate*2.6,b=AC.createBuffer(1,len,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/len*5);
+  const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;f.type='lowpass';f.frequency.setValueAtTime(9000,AC.currentTime);f.frequency.exponentialRampToValueAtTime(120,AC.currentTime+2.6);g.gain.value=.5;s.connect(f).connect(g).connect(master);s.start();}
+function voice(a){let v=voices.get(a);if(v)return v;const g=AC.createGain();g.gain.value=0;const pan=AC.createStereoPanner();const filt=AC.createBiquadFilter();filt.type='lowpass';filt.frequency.value=900;
+  const osc=[0,1,2].map(i=>{const o=AC.createOscillator();o.type=i==2?'triangle':'sine';o.connect(filt);o.start();return o;});filt.connect(g).connect(pan).connect(master);v={g,pan,osc,filt};voices.set(a,v);return v;}
+function sampleMap(x,y,r){let s=0,n=0,gx=0,gy=0;for(let k=0;k<12;k++){const t=k/12*6.283,u=x+Math.cos(t)*r*.6,w=y+Math.sin(t)*r*.6;const v=map[Math.max(0,Math.min(N-1,Math.floor(w*N)))*N+Math.max(0,Math.min(N-1,Math.floor(u*N)))];s+=v;n++;gx+=v*Math.cos(t);gy+=v*Math.sin(t);}return{d:s/n,g:Math.hypot(gx,gy)/n};}
+function sound(a,rad,scale){if(!AC)return;const v=voice(a),t=AC.currentTime;const{d,g}=sampleMap(a.x,a.y,Math.max(rad,.03));
+  const amp=(muted?0:1)*scale*Math.min(1,rad/.12)*(.12+.5*d)*(a.me?1:.35);
+  const base=55+ (1-d)*170;                 // denser = lower
+  const beat=.4+d*4;                        // denser = more beating
+  v.osc[0].frequency.setTargetAtTime(base,t,.3);v.osc[1].frequency.setTargetAtTime(base+beat,t,.3);
+  v.osc[2].frequency.setTargetAtTime(base*2.01+g*900,t,.25);   // filaments: sweeping overtone
+  v.filt.frequency.setTargetAtTime(300+1500*g+600*d,t,.3);
+  v.g.gain.setTargetAtTime(amp,t,.25);v.pan.pan.setTargetAtTime((a.x-.5)*1.8,t,.2);}
+// --- cycle
+let CYCLE=240,t0=0,running=false,elapsed=0,cap=.15,nowFrac=0;
+const EP=[[0,'Big Bang'],[.15,'Dark ages'],[.3,'First stars'],[.48,'Cosmic web'],[.65,'Acceleration'],[.9,'Today']];
+$('track').insertAdjacentHTML('beforeend',EP.map(([p,n])=>`<span style="left:${p*100}%">${n}</span>`).join(''));
+const epochAt=p=>EP.filter(e=>p>=e[0]).pop()[1];
+const deLevel=p=>.05+.9/(1+Math.exp(-(p-.6)/.08));
+const starLevel=p=>Math.min(1,Math.max(.06,(p-.18)/.15));
+function start(){if(!AC)audioInit();AC.resume&&AC.resume();makeMap();paintMap();makeGalaxies();makeOthers();seen.fill(0);
+  you.x=.5;you.y=.82;you.still=0;you.tx=null;elapsed=0;running=true;$('intro').classList.add('hide');$('print').hidden=true;bigBang();cv.focus&&cv.focus();}
+$('start').onclick=start;$('again').onclick=start;
+$('mute').onclick=e=>{muted=!muted;e.target.textContent=muted?'Sound off':'Sound on';e.target.setAttribute('aria-pressed',muted);if(deGain&&muted)deGain.gain.cancelScheduledValues(0);};
+$('speed').onclick=e=>{CYCLE=CYCLE==240?60:CYCLE==60?1200:240;e.target.textContent='Cycle: '+(CYCLE==60?'1 min':CYCLE==240?'4 min':'20 min (real)');};
+function finish(){running=false;for(const v of voices.values())v.g.gain.setTargetAtTime(0,AC.currentTime,.3);deGain.gain.setTargetAtTime(0,AC.currentTime,.5);
+  const pc=$('pc'),p=pc.getContext('2d'),im=p.createImageData(300,300);let cnt=0,tot=0;
+  for(let y=0;y<300;y++)for(let x=0;x<300;x++){const i=(y*300+x)*4,mx=Math.floor(x/300*N),my=Math.floor(y/300*N),s=seen[my*N+mx],v=map[my*N+mx]**1.3;
+    const inD=(x/300-.5)**2+(y/300-.5)**2<.21;im.data[i]=10+s*(60+170*v);im.data[i+1]=10+s*(30+80*v);im.data[i+2]=14+s*(120+130*v);im.data[i+3]=255;if(inD){tot++;if(s>.3)cnt++;}}
+  p.putImageData(im,0,0);p.fillStyle='#f2c46d';for(const g of gal){p.globalAlpha=.8;p.fillRect(g.x*300,g.y*300,1.6,1.6);}p.globalAlpha=1;
+  $('ptext').textContent=`Your group mapped ${(cnt/tot*100).toFixed(1)}% of the sky over 13.8 billion compressed years. The rest of the darkness was full the entire time.`;
+  $('print').hidden=false;}
+// --- loop
+let last=performance.now(),shake=0;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(running){elapsed+=dt;const p=Math.min(1,elapsed/CYCLE);
+    // you
+    let ax=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0),ay=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0);
+    if(you.tx!=null){const dx=you.tx-you.x,dy=you.ty-you.y,d=Math.hypot(dx,dy);if(d<.01)you.tx=null;else{ax=dx/d*Math.min(1,d*8);ay=dy/d*Math.min(1,d*8);}}
+    const m=Math.hypot(ax,ay);if(m>1){ax/=m;ay/=m;}stepAgent(you,dt,ax,ay);
+    for(const o of others){o.wait-=dt;let ox=0,oy=0;if(o.wait<0){const dx=o.tx-o.x,dy=o.ty-o.y,d=Math.hypot(dx,dy);if(d<.02){o.wait=4+Math.random()*12;o.tx=.15+Math.random()*.7;o.ty=.15+Math.random()*.7;}else{ox=dx/d*.6;oy=dy/d*.6;}}stepAgent(o,dt,ox,oy);}
+    // radii + cap
+    const all=[you,...others];let rs=all.map(radiusOf);const area=rs.reduce((s,r)=>s+Math.PI*r*r,0)/(Math.PI*.46*.46);
+    const sc=area>cap?Math.sqrt(cap/area):1;rs=rs.map(r=>r*sc);nowFrac=Math.min(cap,area);
+    all.forEach((a,i)=>{sound(a,rs[i],1);const r=rs[i];if(r>.02){const x0=Math.floor((a.x-r)*N),x1=Math.ceil((a.x+r)*N),y0=Math.floor((a.y-r)*N),y1=Math.ceil((a.y+r)*N);
+      for(let y=Math.max(0,y0);y<Math.min(N,y1);y++)for(let x=Math.max(0,x0);x<Math.min(N,x1);x++){const d=Math.hypot(x/N-a.x,y/N-a.y)/r;if(d<1)seen[y*N+x]=Math.max(seen[y*N+x],1-d*d);}}});
+    if(AC&&!muted){deGain.gain.setTargetAtTime(deLevel(p)*.55,AC.currentTime,.5);deOsc.frequency.setTargetAtTime(38+deLevel(p)*14,AC.currentTime,1);}
+    shake=deLevel(p);
+    draw(p,all,rs);hud(p,rs[0]);
+    if(p>=1)finish();
+  }else draw(0,[],[]);
+  requestAnimationFrame(frame);}
+function draw(p,all,rs){const S=W*DPR;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#040509';ctx.fillRect(0,0,S,S);
+  const jit=running?shake*1.6*DPR:0;ctx.translate((Math.random()-.5)*jit,(Math.random()-.5)*jit);
+  // floor glow (dark energy)
+  const fg=ctx.createRadialGradient(S/2,S/2,S*.05,S/2,S/2,S*.5);fg.addColorStop(0,`rgba(236,111,144,${.02+shake*.12})`);fg.addColorStop(1,'rgba(236,111,144,0)');ctx.fillStyle=fg;ctx.fillRect(0,0,S,S);
+  // revealed dark matter
+  const m=maskC.getContext('2d');m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,S,S);
+  all.forEach((a,i)=>{const r=rs[i]*S;if(r<2)return;const g=m.createRadialGradient(a.x*S,a.y*S,0,a.x*S,a.y*S,r);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.7,'rgba(255,255,255,.6)');g.addColorStop(1,'rgba(255,255,255,0)');m.fillStyle=g;m.beginPath();m.arc(a.x*S,a.y*S,r,0,6.283);m.fill();});
+  m.globalCompositeOperation='source-in';m.imageSmoothingEnabled=true;m.drawImage(mapC,0,0,S,S);m.globalCompositeOperation='source-over';
+  ctx.globalCompositeOperation='lighter';ctx.drawImage(maskC,0,0);ctx.globalCompositeOperation='source-over';
+  // galaxies with lensing
+  const sl=running?starLevel(p):.5,tt=performance.now()/1000;
+  for(const g of gal){let x=g.x,y=g.y,lens=0;all.forEach((a,i)=>{const r=rs[i];if(r<.02)return;const dx=x-a.x,dy=y-a.y,d=Math.hypot(dx,dy);if(d<r*1.1&&d>.001){const k=(1-d/(r*1.1))*r*.12;x+=-dy/d*k*Math.sin(tt*1.5+g.p)+dx/d*k;y+=dx/d*k*Math.sin(tt*1.5+g.p)+dy/d*k;lens=Math.max(lens,1-d/(r*1.1));}});
+    ctx.globalAlpha=Math.min(1,sl*(.55+.45*Math.sin(tt*.7+g.p)**2)+lens*.6);ctx.fillStyle=lens>.05?'#fff6df':'#f2c46d';ctx.beginPath();ctx.arc(x*S,y*S,(g.s+lens*1.4)*DPR,0,6.283);ctx.fill();}
+  ctx.globalAlpha=1;
+  // dome rim
+  ctx.strokeStyle='#2a2e44';ctx.lineWidth=2*DPR;ctx.beginPath();ctx.arc(S/2,S/2,S*.47,0,6.283);ctx.stroke();
+  for(let i=0;i<32;i++){const t=i/32*6.283;ctx.fillStyle='#1f2a52';ctx.fillRect(S/2+Math.cos(t)*S*.485-3*DPR,S/2+Math.sin(t)*S*.485-3*DPR,6*DPR,6*DPR);}
+  // agents
+  all.forEach((a,i)=>{const R=(a.me?7:5)*DPR;if(rs[i]>.02){ctx.strokeStyle=a.me?'rgba(155,134,255,.55)':'rgba(155,134,255,.25)';ctx.lineWidth=1*DPR;ctx.beginPath();ctx.arc(a.x*S,a.y*S,rs[i]*S,0,6.283);ctx.stroke();}
+    if(a.me){const h=ctx.createRadialGradient(a.x*S,a.y*S,0,a.x*S,a.y*S,R*4);h.addColorStop(0,'rgba(95,211,198,.45)');h.addColorStop(1,'rgba(95,211,198,0)');ctx.fillStyle=h;ctx.beginPath();ctx.arc(a.x*S,a.y*S,R*4,0,6.283);ctx.fill();}
+    ctx.fillStyle=a.me?'#e9fffb':'#6d7086';ctx.beginPath();ctx.arc(a.x*S,a.y*S,R,0,6.283);ctx.fill();});
+  if(running&&p<.04){ctx.fillStyle=`rgba(255,255,255,${(1-p/.04)*.8})`;ctx.fillRect(0,0,S,S);}
+}
+function hud(p,r){$('hNow').textContent=(nowFrac*100).toFixed(1)+'%';$('hBar').style.width=(nowFrac/cap*100)+'%';$('hExp').textContent=you.still.toFixed(1)+' s';
+  let c=0,t=0;for(let y=0;y<N;y+=2)for(let x=0;x<N;x+=2){if((x/N-.5)**2+(y/N-.5)**2<.21){t++;if(seen[y*N+x]>.3)c++;}}$('hTot').textContent=(c/t*100).toFixed(1)+'%';
+  $('hEp').textContent=epochAt(p);const left=Math.max(0,CYCLE*(1-p));$('hClock').textContent=`cycle · ${Math.floor(left/60)}:${String(Math.floor(left%60)).padStart(2,'0')} left · ${(13.8*p).toFixed(1)} billion yrs`;$('tick').style.left=(p*100)+'%';}
+makeMap();paintMap();makeGalaxies();resize();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
